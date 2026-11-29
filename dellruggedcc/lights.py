@@ -69,3 +69,9 @@ def kbd_timeout() -> str | None:
 
 def set_kbd_timeout(value: str) -> None:
     privileged.write(f"/sys/class/leds/{KBD}/stop_timeout", value)
+
+
+def kbd_level_names(top: int) -> list[str]:
+    """Human names for keyboard backlight levels 0..top."""
+    named = {1: ["Off", "On"], 2: ["Off", "Low", "High"], 3: ["Off", "Low", "Medium", "High"]}
+    return named.get(top) or ["Off"] + [str(i) for i in range(1, top + 1)]

@@ -17,6 +17,8 @@ install:
 	install -d $(DESTDIR)$(LIBDIR)/dellruggedcc/ui
 	install -m644 dellruggedcc/*.py $(DESTDIR)$(LIBDIR)/dellruggedcc/
 	install -m644 dellruggedcc/ui/*.py $(DESTDIR)$(LIBDIR)/dellruggedcc/ui/
+	install -d $(DESTDIR)$(LIBDIR)/dellruggedcc/fonts
+	install -m644 dellruggedcc/fonts/* $(DESTDIR)$(LIBDIR)/dellruggedcc/fonts/
 	# The root helper is installed twice so polkit can apply a stricter rule to BIOS writes.
 	install -m755 dellruggedcc/helper.py $(DESTDIR)$(LIBDIR)/drcc-helper
 	install -m755 dellruggedcc/helper.py $(DESTDIR)$(LIBDIR)/drcc-bios-helper
@@ -35,6 +37,7 @@ install:
 
 uninstall:
 	rm -f $(DESTDIR)$(LIBDIR)/dellruggedcc/ui/*.py $(DESTDIR)$(LIBDIR)/dellruggedcc/*.py \
+		$(DESTDIR)$(LIBDIR)/dellruggedcc/fonts/* \
 		$(DESTDIR)$(LIBDIR)/drcc-helper $(DESTDIR)$(LIBDIR)/drcc-bios-helper $(DESTDIR)$(LIBDIR)/COMMIT \
 		$(DESTDIR)$(PREFIX)/bin/dellruggedcc \
 		$(DESTDIR)$(SHARE)/polkit-1/actions/io.github.dellruggedcc.policy \

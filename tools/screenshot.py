@@ -11,13 +11,18 @@ from dellruggedcc import mock
 mock.build(Path(tmp))
 from PySide6.QtWidgets import QApplication
 from dellruggedcc.ui.window import MainWindow
-app = QApplication([]); app.setStyle("Fusion")
-win = MainWindow(demo=True); win.show()
+from dellruggedcc.ui import theme
+app = QApplication([]); theme.apply(app)
+win = MainWindow(demo=True); win.resize(1280, 800); win.show()
 for i, page in enumerate(win.pages):
-    win.sidebar.setCurrentRow(i)
+    win.go(i)
     if hasattr(page, "state") and page.table is not None:
         from dellruggedcc import bios
         page.state = bios.load(); page._show()
     app.processEvents()
     win.grab().save(str(out / f"{i}-{type(page).__name__}.png"))
 print("ok")
+from dellruggedcc.ui.pages import BiosEditDialog, BiosPage
+bp = win.page(BiosPage)
+dlg = BiosEditDialog(win, bp.state.attributes["ThermalManagement"]); dlg.show(); app.processEvents()
+dlg.grab().save(str(out / "dialog-bios-edit.png"))

@@ -12,9 +12,9 @@ PROFILE = "/sys/firmware/acpi/platform_profile"
 PROFILE_LABELS = {
     "cool": "Cool",
     "quiet": "Quiet",
-    "balanced": "Balanced (Optimized)",
-    "balanced-performance": "Balanced performance",
-    "performance": "Ultra performance",
+    "balanced": "Balanced",
+    "balanced-performance": "Balanced+",
+    "performance": "Performance",
     "low-power": "Low power",
     "custom": "Custom",
 }
@@ -57,6 +57,17 @@ def sensors() -> list[Reading]:
             label = sysfs.read(f"{base}/{stem}_label") or stem
             out.append(Reading(chip, label, kind, raw / 1000 if kind == "temp" else raw))
     return out
+
+
+def headline(readings: list[Reading] | None = None) -> tuple[float | None, float | None]:
+    """The two numbers worth showing at a glance: fan speed (RPM) and CPU temperature."""
+    readings = sensors() if readings is None else readings
+    fans = [r for r in readings if r.kind == "fan"]
+    temps = [r for r in readings if r.kind == "temp"]
+    cpu = (next((r for r in temps if r.label.upper() == "CPU"), None)
+           or next((r for r in temps if r.chip == "coretemp"), None)
+           or (temps[0] if temps else None))
+    return (fans[0].value if fans else None), (cpu.value if cpu else None)
 
 
 def system_info() -> dict[str, str]:

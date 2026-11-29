@@ -14,7 +14,11 @@ from dellruggedcc.ui.window import MainWindow  # noqa: E402
 
 @pytest.fixture(scope="module")
 def app():
-    return QApplication.instance() or QApplication([])
+    from dellruggedcc.ui import theme
+
+    app = QApplication.instance() or QApplication([])
+    theme.apply(app)
+    return app
 
 
 def settle(app):
@@ -26,13 +30,12 @@ def settle(app):
 def test_pages_drive_hardware(app):
     win = MainWindow(demo=True)
     for i in range(len(win.pages)):
-        win.sidebar.setCurrentRow(i)
+        win.go(i)
         app.processEvents()
 
     bat = win.page(pages.BatteryPage)
     ui = bat.charge["BAT0"]
-    ui["mode"].setCurrentIndex(ui["mode"].findData("Fast"))
-    bat._set_mode("BAT0")
+    ui["mode"].buttons["Fast"].click()
     settle(app)
     assert battery.charge_modes("BAT0")[1] == "Fast"
     ui["start"].setValue(70)
@@ -43,16 +46,25 @@ def test_pages_drive_hardware(app):
     assert battery.charge_modes("BAT0")[1] == "Custom"
 
     th = win.page(pages.ThermalPage)
-    th.combo.setCurrentIndex(th.combo.findData("cool"))
-    th._set()
+    th.combo.buttons["cool"].click()
     settle(app)
     assert thermal.profiles()[1] == "cool"
 
     rp = win.page(pages.RadiosPage)
-    assert not rp.rows["gps"][0].isEnabled()  # no GPS switch on the fake device
+    assert rp.rows["gps"][0].isHidden()  # no GPS switch on the fake device
     rp.rows["bluetooth"][0].click()
     settle(app)
     assert radios.by_type()["bluetooth"][0].soft
+
+    ov = win.page(pages.OverviewPage)
+    win.show_page(pages.OverviewPage)
+    assert set(ov.battery_cards) == {"BAT0", "BAT1"}
+    ov.kbd_levels.buttons[2].click()
+    settle(app)
+    assert lights.keyboard().brightness() == 2
+    ov.kbd_levels.buttons[1].click()
+    settle(app)
+    assert ov.profile.current() == "cool"  # reflects the change made on the Thermal page
 
     kb = win.page(pages.KeyboardPage)
     kb._toggle()

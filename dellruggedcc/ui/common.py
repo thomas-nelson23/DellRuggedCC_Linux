@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, QTimer, Signal, Slot
-from PySide6.QtWidgets import (QFormLayout, QGroupBox, QLabel, QPushButton, QScrollArea, QSlider,
-                               QVBoxLayout, QWidget)
+from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal, Slot
+from PySide6.QtWidgets import QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
+
+from .widgets import Card, button, label, note
 
 _live: set = set()
 
@@ -53,8 +54,11 @@ def run_bg(fn, done=None, fail=None) -> None:
 
 
 class Page(QScrollArea):
+    """A scrollable page with a large title, a subtitle and a column of cards."""
+
     title = ""
     icon = ""
+    subtitle = ""
 
     def __init__(self, win):
         super().__init__()
@@ -63,54 +67,51 @@ class Page(QScrollArea):
         self.setFrameShape(QScrollArea.NoFrame)
         body = QWidget()
         self.lay = QVBoxLayout(body)
-        self.lay.setSpacing(14)
+        self.lay.setContentsMargins(32, 26, 32, 28)
+        self.lay.setSpacing(18)
         self.setWidget(body)
+
+        self.header = QHBoxLayout()
+        self.header.setSpacing(24)
+        titles = QVBoxLayout()
+        titles.setSpacing(4)
+        titles.addWidget(label(self.title, "h1"))
+        self.subtitle_label = label(self.subtitle, "dim", wrap=True)
+        titles.addWidget(self.subtitle_label)
+        self.header.addLayout(titles, 1)
+        self.lay.addLayout(self.header)
+
         self.build()
-        self.lay.addStretch(1)
+        if self.fill_stretch:
+            self.lay.addStretch(1)
+
+    fill_stretch = True
 
     def build(self) -> None: ...
 
     def refresh(self) -> None: ...
 
-    def card(self, title: str, form: bool = True):
-        box = QGroupBox(title)
-        layout = QFormLayout(box) if form else QVBoxLayout(box)
-        self.lay.addWidget(box)
-        return layout
+    def card(self, title: str | None = None) -> Card:
+        c = Card(title)
+        self.lay.addWidget(c)
+        return c
 
-    @staticmethod
-    def note(text: str) -> QLabel:
-        label = QLabel(text)
-        label.setWordWrap(True)
-        label.setEnabled(False)  # theme-aware dimmed text
-        label.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        return label
+    def columns(self, *stretches: int) -> list[QVBoxLayout]:
+        """Lay the next cards out side by side. Returns one column per stretch."""
+        line = QHBoxLayout()
+        line.setSpacing(18)
+        cols = []
+        for s in stretches:
+            col = QVBoxLayout()
+            col.setSpacing(18)
+            line.addLayout(col, s)
+            cols.append(col)
+        self.lay.addLayout(line)
+        return cols
 
-    def bios_button(self, pattern: str, text: str = "Show related BIOS settings…") -> QPushButton:
-        btn = QPushButton(text)
+    note = staticmethod(note)
+
+    def bios_button(self, pattern: str, text: str = "Show related BIOS settings"):
+        btn = button(text)
         btn.clicked.connect(lambda: self.win.show_bios(pattern))
         return btn
-
-
-class DebouncedSlider(QSlider):
-    """A slider that reports a value once the user pauses, not on every pixel."""
-
-    settled = Signal(int)
-
-    def __init__(self, lo: int, hi: int):
-        super().__init__(Qt.Horizontal)
-        self.setRange(lo, hi)
-        self.setMinimumHeight(36)
-        self._timer = QTimer(self, singleShot=True, interval=180)
-        self._timer.timeout.connect(lambda: self.settled.emit(self.value()))
-        self.valueChanged.connect(lambda _v: self._timer.start())
-
-    def busy(self) -> bool:
-        return self.isSliderDown() or self._timer.isActive()
-
-    def show_value(self, value: int) -> None:
-        """Update from hardware without triggering a write."""
-        if not self.busy() and value != self.value():
-            self.blockSignals(True)
-            self.setValue(value)
-            self.blockSignals(False)
