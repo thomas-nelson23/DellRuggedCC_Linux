@@ -2,6 +2,8 @@ PREFIX  ?= /usr
 DESTDIR ?=
 LIBDIR  := $(PREFIX)/lib/dellruggedcc
 SHARE   := $(PREFIX)/share
+# Commit this install is built from, recorded for the in-app update check.
+COMMIT  ?= $(shell git rev-parse HEAD 2>/dev/null)
 
 .PHONY: install uninstall test demo
 
@@ -18,6 +20,7 @@ install:
 	# The root helper is installed twice so polkit can apply a stricter rule to BIOS writes.
 	install -m755 dellruggedcc/helper.py $(DESTDIR)$(LIBDIR)/drcc-helper
 	install -m755 dellruggedcc/helper.py $(DESTDIR)$(LIBDIR)/drcc-bios-helper
+	printf '%s\n' "$(COMMIT)" > $(DESTDIR)$(LIBDIR)/COMMIT
 	install -d $(DESTDIR)$(PREFIX)/bin
 	printf '#!/bin/sh\nPYTHONPATH="%s$${PYTHONPATH:+:$$PYTHONPATH}" exec python3 -m dellruggedcc "$$@"\n' \
 		"$(LIBDIR)" > $(DESTDIR)$(PREFIX)/bin/dellruggedcc
@@ -32,7 +35,7 @@ install:
 
 uninstall:
 	rm -f $(DESTDIR)$(LIBDIR)/dellruggedcc/ui/*.py $(DESTDIR)$(LIBDIR)/dellruggedcc/*.py \
-		$(DESTDIR)$(LIBDIR)/drcc-helper $(DESTDIR)$(LIBDIR)/drcc-bios-helper \
+		$(DESTDIR)$(LIBDIR)/drcc-helper $(DESTDIR)$(LIBDIR)/drcc-bios-helper $(DESTDIR)$(LIBDIR)/COMMIT \
 		$(DESTDIR)$(PREFIX)/bin/dellruggedcc \
 		$(DESTDIR)$(SHARE)/polkit-1/actions/io.github.dellruggedcc.policy \
 		$(DESTDIR)$(SHARE)/applications/io.github.dellruggedcc.desktop \

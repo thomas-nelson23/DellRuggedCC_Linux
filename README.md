@@ -58,6 +58,15 @@ Then start **Dell Rugged Control Center** from the app launcher, or run `dellrug
 Running straight from a checkout (`python -m dellruggedcc`) also works; password
 prompts are just more generic because the polkit policy is not installed.
 
+## Updating
+
+The Overview page has a **Check for updates** button. It compares the commit
+you have installed with the tip of `main` on GitHub. If there is a newer one,
+**Update now** downloads it to `~/.cache/dellruggedcc`, rebuilds the package
+(or runs `make install` if you did not install a package) and asks for your
+password once to install it. Nothing is checked or downloaded unless you tap
+the button.
+
 ## Permissions and safety
 
 The app runs as you. Brightness, keyboard backlight and radios normally need

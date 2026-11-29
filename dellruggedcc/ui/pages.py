@@ -5,13 +5,13 @@ from __future__ import annotations
 import shutil
 import subprocess
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QProcess, Qt
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
                                QFormLayout, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit,
                                QMessageBox, QProgressBar, QPushButton, QSpinBox, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
-from .. import actions, battery, bios, buttons, lights, radios, stealth, thermal
+from .. import __version__, actions, battery, bios, buttons, lights, radios, stealth, thermal, updater
 from .common import DebouncedSlider, Page, run_bg
 
 
@@ -71,6 +71,56 @@ class OverviewPage(Page):
         quick.addRow("Thermal profile:", self.profile)
         self.radio_summary = QLabel()
         quick.addRow("Radios:", self.radio_summary)
+
+        upd = self.card("Updates")
+        commit = updater.installed_commit()
+        upd.addRow("Installed:", QLabel(f"{__version__} ({commit[:7]})" if commit else __version__))
+        self.update_status = QLabel("Not checked yet.")
+        self.update_status.setWordWrap(True)
+        upd.addRow("Status:", self.update_status)
+        self.update_btn = QPushButton("Check for updates")
+        self.update_btn.clicked.connect(self._update_clicked)
+        upd.addRow(self.update_btn)
+        self.pending: updater.Status | None = None
+
+    def _update_clicked(self):
+        self.update_btn.setEnabled(False)
+        if self.pending is None:
+            self.update_status.setText("Checking GitHub…")
+            run_bg(updater.check, self._checked, self._update_failed)
+            return
+        answer = QMessageBox.question(
+            self, "Install update",
+            f"{self.pending.summary}\n\nDownload it from {updater.REPO_URL} and install it now? "
+            "You will be asked for your password.")
+        if answer != QMessageBox.Yes:
+            self.update_btn.setEnabled(True)
+            return
+        self.update_status.setText("Downloading and installing. This can take a minute…")
+        run_bg(lambda: updater.update(self.pending), self._updated, self._update_failed)
+
+    def _checked(self, status: updater.Status):
+        self.update_btn.setEnabled(True)
+        self.update_status.setText(status.summary)
+        if status.from_checkout and status.update_available:
+            self.update_status.setText(status.summary + " This copy runs from a git checkout, so update it with git pull.")
+        elif status.update_available:
+            self.pending = status
+            self.update_btn.setText("Update now")
+
+    def _updated(self, commit: str):
+        self.pending = None
+        self.update_status.setText(f"Updated to {commit[:7]}. Restart the app to use the new version.")
+        self.update_btn.setText("Check for updates")
+        self.update_btn.setEnabled(True)
+        if QMessageBox.question(self, "Update installed", "The update is installed. Restart the app now?") == QMessageBox.Yes:
+            cmd = updater.restart_command()
+            QProcess.startDetached(cmd[0], cmd[1:])
+            self.win.close()
+
+    def _update_failed(self, message: str):
+        self.update_btn.setEnabled(True)
+        self.update_status.setText(message)
 
     def _toggle_stealth(self):
         self.win.do(stealth.toggle, "Stealth mode")
