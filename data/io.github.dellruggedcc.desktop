@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Dell Rugged Control Center
+GenericName=Hardware Control Center
+Comment=Batteries, charging, backlight, stealth mode, thermal profiles, radios and BIOS settings
+Exec=dellruggedcc
+Icon=dellruggedcc
+Categories=Qt;System;Settings;HardwareSettings;
+Keywords=dell;rugged;battery;charge;stealth;thermal;bios;

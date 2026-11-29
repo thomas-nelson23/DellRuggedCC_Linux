@@ -1,0 +1,12 @@
+[Unit]
+Description=DellRuggedCC programmable button listener
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/dellruggedcc --button-daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

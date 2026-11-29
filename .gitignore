@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+/pkg/
+/src/
+/dellruggedcc-git/
+*.pkg.tar.*
