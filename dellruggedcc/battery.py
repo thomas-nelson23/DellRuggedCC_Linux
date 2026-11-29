@@ -11,10 +11,10 @@ PS = "/sys/class/power_supply"
 # Names used by the kernel's dell-laptop driver -> names Dell uses in its UI.
 CHARGE_MODE_LABELS = {
     "Standard": "Standard",
-    "Fast": "ExpressCharge (fast)",
-    "Trickle": "Primarily AC use",
+    "Fast": "ExpressCharge",
+    "Trickle": "Primarily AC",
     "Adaptive": "Adaptive",
-    "Custom": "Custom (start/stop limits)",
+    "Custom": "Custom limits",
     "Long_Life": "Long life",
 }
 

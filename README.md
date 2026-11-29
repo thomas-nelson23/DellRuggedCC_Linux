@@ -6,7 +6,7 @@ desktop app (Python + PySide6) that talks to the stock kernel drivers
 (`dell_laptop`, `dell_wmi_sysman`, `dell_pc`, `dell_smm_hwmon`, `rfkill`), so
 there is no kernel module to build.
 
-![Batteries page](docs/batteries.png)
+![Overview](docs/overview.png)
 
 ## What it does
 
@@ -105,6 +105,15 @@ dellruggedcc --list-actions
 dellruggedcc --action stealth-toggle
 ```
 
+## Look and feel
+
+The interface uses one dark, high-contrast theme ("Field Dark") with large
+type and finger-sized controls, defined in `dellruggedcc/ui/theme.py`. It
+ships its own fonts, Inter and Space Grotesk (SIL Open Font License, see
+`dellruggedcc/fonts/`), so it looks the same under any desktop theme.
+
+![Batteries](docs/batteries.png)
+
 ## Development
 
 ```sh
@@ -114,4 +123,5 @@ make test        # runs against the fake hardware tree, no root needed
 
 Set `DRCC_SYSFS_ROOT=/some/dir` to point the app at any fake `/sys` tree.
 Layout: hardware code is in `dellruggedcc/*.py` (no Qt), the GUI in
-`dellruggedcc/ui/`, and the root helper is the standalone `dellruggedcc/helper.py`.
+`dellruggedcc/ui/` (`theme.py` for the look, `widgets.py` for shared controls,
+`pages.py` for the screens), and the root helper is the standalone `dellruggedcc/helper.py`.
