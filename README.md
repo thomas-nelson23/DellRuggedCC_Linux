@@ -36,6 +36,9 @@ instead of failing.
   Use *Add* on the Buttons page to find out; it tells you if nothing arrives.
 - Per-battery charge modes depend on the `dell_laptop` driver, which may only
   offer them for the primary battery.
+  See [docs/dell-power-manager.md](docs/dell-power-manager.md) for the
+  firmware calls Dell's own tools use, and `tools/dell_smbios_probe.py` to
+  check what this tablet's BIOS supports (read only, needs root).
 
 ## Try it without touching hardware
 
